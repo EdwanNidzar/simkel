@@ -33,13 +33,13 @@ class Database
             return self::$connection;
         }
 
-        $host = getenv('DB_HOST') ?: self::DEFAULT_HOST;
-        $port = getenv('DB_PORT') ?: self::DEFAULT_PORT;
-        $dbname = getenv('DB_NAME') ?: self::DEFAULT_DBNAME;
-        $username = getenv('DB_USER') ?: self::DEFAULT_USER;
-        $envPass = getenv('DB_PASS');
-        $password = $envPass !== false ? $envPass : self::DEFAULT_PASS;
-        $charset = getenv('DB_CHARSET') ?: self::DEFAULT_CHARSET;
+        $host = App::env('DB_HOST') ?: self::DEFAULT_HOST;
+        $port = App::env('DB_PORT') ?: self::DEFAULT_PORT;
+        $dbname = App::env('DB_NAME') ?: self::DEFAULT_DBNAME;
+        $username = App::env('DB_USER') ?: self::DEFAULT_USER;
+        $envPass = App::env('DB_PASS');
+        $password = $envPass !== null ? $envPass : self::DEFAULT_PASS;
+        $charset = App::env('DB_CHARSET') ?: self::DEFAULT_CHARSET;
 
         $dsn = sprintf(
             'mysql:host=%s;port=%s;dbname=%s;charset=%s',

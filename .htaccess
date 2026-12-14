@@ -1,0 +1,16 @@
+Options -Indexes
+
+# Blokir akses langsung ke file konfigurasi, composer, SQL, dan dokumentasi
+<FilesMatch "^(\.env(\..*)?|\.git.*|composer\.(json|lock)|.*\.sql|.*\.md)$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Blokir akses URL langsung ke folder internal
+    RewriteRule ^(app|database|vendor)(/|$) - [F,L,NC]
+
+    # Arahkan seluruh request secara transparan ke folder public/
+    RewriteRule ^(?!public/)(.*)$ public/$1 [L]
+</IfModule>

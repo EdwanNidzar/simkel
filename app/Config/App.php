@@ -24,18 +24,103 @@ class App
         self::ROLE_KETUA_RT,
     ];
 
+    private static bool $envLoaded = false;
+
     /**
-     * Inisialisasi timezone dan session PHP yang aman.
+     * Memuat variabel lingkungan dari file .env di root proyek bila tersedia.
+     */
+    public static function loadEnv(?string $envPath = null): void
+    {
+        if ($envPath === null && self::$envLoaded) {
+            return;
+        }
+
+        $targetPath = $envPath ?? (dirname(__DIR__, 2) . '/.env');
+        if ($envPath === null) {
+            self::$envLoaded = true;
+        }
+
+        if (!is_file($targetPath) || !is_readable($targetPath)) {
+            return;
+        }
+
+        $lines = file($targetPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+        if (!is_array($lines)) {
+            return;
+        }
+
+        foreach ($lines as $line) {
+            $trimmed = trim($line);
+            if ($trimmed === '' || str_starts_with($trimmed, '#')) {
+                continue;
+            }
+
+            $eqPos = strpos($trimmed, '=');
+            if ($eqPos === false) {
+                continue;
+            }
+
+            $key = trim(substr($trimmed, 0, $eqPos));
+            if ($key === '') {
+                continue;
+            }
+
+            $value = trim(substr($trimmed, $eqPos + 1));
+            $len = strlen($value);
+            if ($len >= 2) {
+                $first = $value[0];
+                $last = $value[$len - 1];
+                if (($first === '"' && $last === '"') || ($first === "'" && $last === "'")) {
+                    $value = substr($value, 1, -1);
+                }
+            }
+
+            if (getenv($key) === false && !array_key_exists($key, $_ENV)) {
+                $_ENV[$key] = $value;
+                putenv("{$key}={$value}");
+            }
+        }
+    }
+
+    /**
+     * Mengambil nilai environment variable dengan fallback default.
+     */
+    public static function env(string $key, ?string $default = null): ?string
+    {
+        self::loadEnv();
+
+        if (array_key_exists($key, $_ENV)) {
+            return (string) $_ENV[$key];
+        }
+
+        $val = getenv($key);
+        if ($val !== false) {
+            return (string) $val;
+        }
+
+        return $default;
+    }
+
+    /**
+     * Inisialisasi env, error display produksi, timezone, dan session PHP yang aman.
      */
     public static function init(): void
     {
+        self::loadEnv();
         date_default_timezone_set(self::TIMEZONE);
+
+        $debugFlag = strtolower((string) (self::env('APP_DEBUG', 'true') ?? 'true'));
+        if ($debugFlag === 'false' || $debugFlag === '0') {
+            ini_set('display_errors', '0');
+            error_reporting(E_ALL & ~E_DEPRECATED);
+        }
 
         if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
             ini_set('session.use_strict_mode', '1');
             ini_set('session.cookie_httponly', '1');
 
-            $isHttps = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+            $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+                || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
             session_set_cookie_params([
                 'lifetime' => 0,
                 'path' => '/',
@@ -50,10 +135,15 @@ class App
     }
 
     /**
-     * Menghitung base URL path secara aman (menghindari bug dirname '\' di Windows).
+     * Menghitung base URL path secara aman (tahan Windows dirname '\' dan internal rewrite root .htaccess).
      */
     public static function basePath(): string
     {
+        $override = self::env('APP_BASE_PATH');
+        if ($override !== null) {
+            return rtrim($override, '/');
+        }
+
         $scriptName = $_SERVER['SCRIPT_NAME'] ?? '';
         if ($scriptName === '') {
             return '';
@@ -64,6 +154,15 @@ class App
 
         if ($dir === '' || $dir === '.') {
             return '';
+        }
+
+        if (str_ends_with($dir, '/public')) {
+            $reqPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+            $reqPath = is_string($reqPath) ? $reqPath : '/';
+            if ($reqPath !== $dir && !str_starts_with($reqPath, $dir . '/')) {
+                $dir = substr($dir, 0, -strlen('/public'));
+                $dir = rtrim($dir, '/');
+            }
         }
 
         return $dir;
