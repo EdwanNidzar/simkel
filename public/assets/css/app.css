@@ -1,0 +1,137 @@
+:root {
+    --simkel-sidebar-width: 265px;
+    --simkel-sidebar-bg: #0f172a;
+    --simkel-sidebar-hover: rgba(255, 255, 255, 0.08);
+    --simkel-primary: #0d6efd;
+    --simkel-navy: #1e3a8a;
+}
+
+body.app-body {
+    background-color: #f4f6f9;
+    min-height: 100vh;
+}
+
+body.auth-body {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #0ea5e9 100%);
+}
+
+.auth-card {
+    border-radius: 1rem;
+}
+
+.auth-header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e40af 100%);
+}
+
+.auth-logo {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.app-topbar {
+    height: 60px;
+    z-index: 1030;
+}
+
+.brand-icon {
+    width: 34px;
+    height: 34px;
+    background-color: #e7f1ff;
+    color: var(--simkel-primary);
+}
+
+.avatar-circle {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.app-shell {
+    min-height: calc(100vh - 60px);
+}
+
+.app-sidebar {
+    width: var(--simkel-sidebar-width);
+    min-width: var(--simkel-sidebar-width);
+    background-color: var(--simkel-sidebar-bg);
+    min-height: calc(100vh - 60px);
+    transition: transform 0.25s ease-in-out;
+}
+
+.sidebar-heading {
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+}
+
+.sidebar-link {
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 0.875rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+}
+
+.sidebar-link:hover {
+    color: #ffffff;
+    background-color: var(--simkel-sidebar-hover);
+}
+
+.sidebar-link.active {
+    color: #ffffff;
+    background-color: var(--simkel-primary);
+    font-weight: 600;
+}
+
+.app-main {
+    min-width: 0;
+}
+
+.stat-card {
+    border-radius: 0.75rem;
+}
+
+.stat-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sidebar-backdrop {
+    display: none;
+}
+
+@media (max-width: 991.98px) {
+    .app-sidebar {
+        position: fixed;
+        top: 60px;
+        left: 0;
+        bottom: 0;
+        z-index: 1040;
+        transform: translateX(-100%);
+    }
+
+    .app-sidebar.show {
+        transform: translateX(0);
+    }
+
+    .sidebar-backdrop.show {
+        display: block;
+        position: fixed;
+        top: 60px;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(15, 23, 42, 0.5);
+        z-index: 1035;
+    }
+}
