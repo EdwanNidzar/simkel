@@ -1,0 +1,64 @@
+name: Deploy SIMKEL ke Hostinger
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-hostinger-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build & Deploy via SSH rsync
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.3 & Composer
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, mbstring, xml, zip, gd
+          tools: composer:v2
+
+      - name: Cek sintaks PHP
+        run: find app public -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Install dependency produksi (Composer)
+        run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+
+      - name: Deploy ke Hostinger via SSH (rsync)
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_TARGET_DIR: ${{ secrets.SSH_TARGET_DIR }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p "$SSH_PORT" -H "$SSH_HOST" >> ~/.ssh/known_hosts
+
+          TARGET_DIR="${SSH_TARGET_DIR%/}/"
+          ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" "${SSH_USER}@${SSH_HOST}" "mkdir -p '$TARGET_DIR'"
+
+          rsync -avz --delete \
+            --exclude='.env' \
+            --exclude='.env.local' \
+            --exclude='.git*' \
+            --exclude='.github/' \
+            --exclude='database/' \
+            --exclude='*.md' \
+            --exclude='.DS_Store' \
+            --exclude='Thumbs.db' \
+            -e "ssh -i ~/.ssh/deploy_key -p $SSH_PORT" \
+            ./ "${SSH_USER}@${SSH_HOST}:${TARGET_DIR}"
+
+          rm -f ~/.ssh/deploy_key

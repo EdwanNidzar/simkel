@@ -7,23 +7,34 @@
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
-TRUNCATE TABLE laporan_kriminalitas;
-TRUNCATE TABLE laporan_bulanan;
-TRUNCATE TABLE warga_miskin;
-TRUNCATE TABLE retribusi_sampah;
-TRUNCATE TABLE mutasi_penduduk;
-TRUNCATE TABLE penduduk;
-TRUNCATE TABLE kartu_keluarga;
-TRUNCATE TABLE pelaku_usaha;
-TRUNCATE TABLE fasilitas_wilayah;
-TRUNCATE TABLE pegawai_kelurahan;
-TRUNCATE TABLE master_kriminalitas;
-TRUNCATE TABLE master_jenis_pelayanan;
-TRUNCATE TABLE users;
-TRUNCATE TABLE rt;
-TRUNCATE TABLE rw;
-TRUNCATE TABLE kelurahan;
-TRUNCATE TABLE kecamatan;
+DELETE FROM laporan_kriminalitas;
+DELETE FROM laporan_bulanan;
+DELETE FROM transaksi_pelayanan;
+DELETE FROM rekap_kehadiran;
+DELETE FROM kegiatan_kelurahan;
+DELETE FROM inventaris_kantor;
+DELETE FROM lembaga_organisasi;
+DELETE FROM pelaku_usaha;
+DELETE FROM fasilitas_wilayah;
+DELETE FROM warga_miskin;
+DELETE FROM retribusi_sampah;
+DELETE FROM mutasi_penduduk;
+DELETE FROM penduduk;
+DELETE FROM kartu_keluarga;
+DELETE FROM pegawai_kelurahan;
+DELETE FROM master_kriminalitas;
+DELETE FROM master_jenis_pelayanan;
+DELETE FROM users;
+DELETE FROM rt;
+DELETE FROM rw;
+DELETE FROM kelurahan;
+DELETE FROM kecamatan;
+
+ALTER TABLE pegawai_kelurahan AUTO_INCREMENT = 1;
+ALTER TABLE fasilitas_wilayah AUTO_INCREMENT = 1;
+ALTER TABLE pelaku_usaha AUTO_INCREMENT = 1;
+ALTER TABLE retribusi_sampah AUTO_INCREMENT = 1;
+ALTER TABLE warga_miskin AUTO_INCREMENT = 1;
 
 -- 1. Kecamatan & 12 Kelurahan Banjarmasin Selatan
 INSERT INTO kecamatan (id, kode_kecamatan, nama_kecamatan) VALUES

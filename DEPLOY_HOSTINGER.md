@@ -125,6 +125,38 @@ Klik kanan file-file terpilih tersebut → **Compress to ZIP file** (beri nama m
 
 ---
 
+## Deploy Otomatis via GitHub Actions (SSH `rsync` — Direkomendasikan)
+
+Jika kode proyek Anda sudah berada di GitHub, Anda **tidak perlu lagi repot ZIP dan upload manual** setiap kali ada pembaruan. File workflow [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml) sudah disiapkan agar setiap `git push` ke branch `main` otomatis:
+1. Mengecek sintaks semua file PHP di versi **PHP 8.3**.
+2. Menjalankan `composer install --no-dev` (membuat folder `vendor/` di server GitHub).
+3. Mengirimkan `app/`, `public/`, `vendor/`, `.htaccess`, dan `composer.json` ke folder subdomain Hostinger via **SSH `rsync`** dalam hitungan detik, **tanpa menimpa file `.env`** yang sudah ada di server.
+
+### Persiapan Sekali Saja di Hostinger & GitHub
+
+1. **Selesaikan Langkah 1, 2, dan 3 di atas** (PHP 8.3/8.4, buat Subdomain, buat Database & import `schema.sql` + `seeder.sql`).
+2. **Buat file `.env` sekali saja di Hostinger** di dalam folder subdomain (`/home/uXXXX/domains/subdomain/public_html/.env`) dengan kredensial database Hostinger.
+3. **Buat & pasang SSH Key:**
+   - Buat key di PowerShell: `ssh-keygen -t ed25519 -C "github-actions-simkel" -f "$HOME\.ssh\hostinger_simkel" -N '""'`
+   - Pasang isi file `.pub` di *Hostinger hPanel → Tingkat Lanjut → SSH Access → Tambahkan SSH key*.
+4. **Simpan 5 Secrets di GitHub Repository:**
+   - Buka repository GitHub Anda → **Settings → Secrets and variables → Actions → New repository secret**.
+   - Tambahkan 5 secret berikut:
+
+| Name | Contoh Nilai | Keterangan |
+|---|---|---|
+| `SSH_HOST` | `145.223.108.235` | IP SSH dari *hPanel → SSH Access* |
+| `SSH_PORT` | `65002` | Port SSH Hostinger |
+| `SSH_USER` | `u210626478` | Username SSH Hostinger |
+| `SSH_PRIVATE_KEY` | Isi file `$HOME\.ssh\hostinger_simkel` | Dari `-----BEGIN OPENSSH PRIVATE KEY-----` sampai `-----END OPENSSH PRIVATE KEY-----` |
+| `SSH_TARGET_DIR` | `/home/u210626478/domains/simkel.nidzaredwan.com/public_html/` | Hasil perintah `pwd` di folder `public_html` subdomain Anda |
+
+5. **Jalankan Deploy:**
+   - Commit dan `git push origin main` dari komputer Anda (atau buka tab **Actions** di GitHub → pilih *Deploy SIMKEL ke Hostinger* → klik **Run workflow**).
+   - Pantau progresnya di tab **Actions** hingga berstatus hijau (✓).
+
+---
+
 ## Troubleshooting Cepat di Hostinger
 
 | Masalah | Penyebab Umum | Cara Mengatasi |
